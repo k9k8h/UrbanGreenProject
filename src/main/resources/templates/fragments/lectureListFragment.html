@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="lectureList">
+
+
+    <!-- 2. 강의 리스트 섹션 -->
+    <section class="courses-content" style="padding-top: 20px;">
+        <div class="courses-header">
+            <div class="courses-count">
+                총 <strong id="courseCount">0</strong>개의 강의
+            </div>
+            <select class="sort-select" id="sortSelect">
+                <option value="newest">최신순</option>
+                <option value="oldest">과거순</option>
+                <option value="popular">인기순</option>
+            </select>
+        </div>
+
+        <div class="courses-grid" id="coursesGrid">
+            <!-- 자바스크립트로 렌더링 -->
+        </div>
+
+        <div class="pagination" id="pagination">
+            <!-- 자바스크립트로 렌더링 -->
+        </div>
+    </section>
+
+    <!-- 3. 로직 스크립트 -->
+    <script th:inline="javascript">
+        // 데이터 초기화
+        const rawLectures = /*[[${lectures}]]*/ [];
+        const subscribedLectureIds = /*[[${subscribedLectureIds}]]*/ [];
+
+        const allCourses = rawLectures ? rawLectures.map(lecture => {
+            const lectureId = lecture.lecture_id;
+            return {
+                Lecture_id: lectureId,
+                sub_category: lecture.sub_category,
+                category: lecture.category,
+                title: lecture.title,
+                desc: lecture.content,
+                instructor: lecture.instructorNickname,
+                img_url : lecture.img_url,
+                sub_count: lecture.sub_count,
+                creation_id: lecture.lecture_id,
+                isSubscribed: subscribedLectureIds ? subscribedLectureIds.includes(lectureId) : false
+            };
+        }) : [];
+
+        // 설정 변수
+        const ITEMS_PER_PAGE = 6;
+        let currentPage = 1;
+        let filteredCourses = [...allCourses];
+        let currentSort = 'newest';
+        let currentSub_category = 'all';
+        let currentCategory = 'all';
+        let currentSearch = '';
+
+        // DOM 요소
+        const sub_categoryTags = document.querySelectorAll('[data-sub_category]');
+        const categoryTags = document.querySelectorAll('[data-category]');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const courseCount = document.getElementById('courseCount');
+
+        // 이벤트 리스너
+        sub_categoryTags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                sub_categoryTags.forEach(t => t.classList.remove('active'));
+                tag.classList.add('active');
+                currentSub_category = tag.dataset.sub_category;
+                currentPage = 1;
+                filterAndRenderCourses();
+            });
+        });
+
+        categoryTags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                categoryTags.forEach(t => t.classList.remove('active'));
+                tag.classList.add('active');
+                currentCategory = tag.dataset.category;
+                currentPage = 1;
+                filterAndRenderCourses();
+            });
+        });
+
+        if(searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                currentSearch = e.target.value.toLowerCase();
+                currentPage = 1;
+                filterAndRenderCourses();
+            });
+        }
+
+        if(sortSelect) {
+            sortSelect.addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                currentPage = 1;
+                filterAndRenderCourses();
+            });
+        }
+
+        // 유틸 함수
+        function truncateDescription(text, maxLength = 90) {
+            if (!text) return '';
+            const cleanText = text.replace(/\n/g, ' ').trim();
+            return cleanText.length > maxLength ? cleanText.substring(0, maxLength).trim() + '...' : cleanText;
+        }
+
+        function sortCourses(courses) {
+            if (currentSort === 'newest') return courses.sort((a, b) => b.creation_id - a.creation_id);
+            else if (currentSort === 'oldest') return courses.sort((a, b) => a.creation_id - b.creation_id);
+            else if (currentSort === 'popular') return courses.sort((a, b) => (b.sub_count || 0) - (a.sub_count || 0));
+            return courses;
+        }
+
+        function getSub_categoryText(sub) {
+            const map = { SEED: '모종', GROW: '재배', SHIP: '출하' };
+            return map[sub] || sub;
+        }
+
+        function getCategoryText(cat) {
+            const map = { GARDENING: '텃밭', FIELD: '노지', HOUSE: '하우스' };
+            return map[cat] || cat;
+        }
+
+        // 렌더링 함수
+        function filterAndRenderCourses() {
+            filteredCourses = allCourses.filter(course => {
+                const subMatch = currentSub_category === 'all' || course.sub_category === currentSub_category;
+                const catMatch = currentCategory === 'all' || course.category === currentCategory;
+                const searchMatch = !currentSearch ||
+                    course.title.toLowerCase().includes(currentSearch) ||
+                    course.desc.toLowerCase().includes(currentSearch);
+                return subMatch && catMatch && searchMatch;
+            });
+            filteredCourses = sortCourses(filteredCourses);
+            if(courseCount) courseCount.textContent = filteredCourses.length;
+            renderCourses();
+            renderPagination();
+        }
+
+        function renderCourses() {
+            const grid = document.getElementById('coursesGrid');
+            if(!grid) return;
+
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const end = start + ITEMS_PER_PAGE;
+            const coursesToShow = filteredCourses.slice(start, end);
+
+            grid.innerHTML = coursesToShow.map(course => {
+                const buttonText = course.isSubscribed ? '시청하기' : '구독하기';
+                const buttonClass = course.isSubscribed ? 'subscribe-btn watch-ready' : 'subscribe-btn';
+                const linkHref = course.isSubscribed ? `/lecture/lectureDetail?lectureId=${course.Lecture_id}` : `javascript:void(0);`;
+
+                return `
+                    <a href="${linkHref}" class="course-card-link" data-lecture-id="${course.Lecture_id}">
+                        <div class="course-card">
+                            <div class="course-thumbnail">
+                                <img src="${course.img_url || '/images/default-thumbnail.jpg'}" alt="${course.title}">
+                            </div>
+                            <div class="course-info">
+                                <div class="course-category">${getCategoryText(course.category)} • ${getSub_categoryText(course.sub_category)}</div>
+                                <div class="course-title-row">
+                                    <h3 class="course-title">${course.title}</h3>
+                                    <span class="course-instructor-inline">👤 ${course.instructor}</span>
+                                </div>
+                                <p class="course-description">${truncateDescription(course.desc)}</p>
+                                <div class="course-meta-action">
+                                    <button class="${buttonClass}" onclick="event.preventDefault(); handleCourseClick(${course.Lecture_id}, '${course.title.replace(/'/g, "\\'")}', ${course.isSubscribed})">
+                                        ${buttonText}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function renderPagination() {
+            const pagination = document.getElementById('pagination');
+            if(!pagination) return;
+
+            const totalPages = Math.ceil(filteredCourses.length / ITEMS_PER_PAGE);
+            if (totalPages <= 1) { pagination.innerHTML = ''; return; }
+
+            let html = `<button class="pagination-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>◀</button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            html += `<button class="pagination-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>▶</button>`;
+            pagination.innerHTML = html;
+        }
+
+        window.goToPage = function(page) {
+            const totalPages = Math.ceil(filteredCourses.length / ITEMS_PER_PAGE);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            filterAndRenderCourses();
+        }
+
+        // 외부 JS 로드 및 초기 실행
+        if (!document.getElementById('lectureCommonScript')) {
+            const script = document.createElement('script');
+            script.id = 'lectureCommonScript';
+            script.src = /*[[@{/js/lecture/Lecture-Common.js}]]*/ '/js/lecture/Lecture-Common.js';
+            document.body.appendChild(script);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            filterAndRenderCourses();
+        });
+    </script>
+</div>
+</html>

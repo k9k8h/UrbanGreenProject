@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>UrbanGreen - 청년들을 위한 농업 교육</title>
+    <link rel="stylesheet" th:href="@{/css/main/main.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/header.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
+</head>
+
+<body>
+<!-- 헤더 -->
+<div th:replace="~{fragments/header :: header}"></div>
+
+<!-- Hero 섹션 -->
+<section class="hero">
+    <div class="hero-background">
+        <div class="hero-slide active"
+             style="background-image: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1600');"></div>
+        <div class="hero-slide"
+             style="background-image: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1600');"></div>
+        <div class="hero-slide"
+             style="background-image: url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1600');"></div>
+        <div class="hero-slide"
+             style="background-image: url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1600');"></div>
+    </div>
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-container">
+        <div class="hero-content">
+            <h1>청년들을 위한<br>실전 농업 교육</h1>
+            <p>씨앗 파종부터 수확까지, 체계적인 커리큘럼으로 배우는 교육 플랫폼</p>
+        </div>
+    </div>
+
+    <div class="hero-indicators">
+        <div class="indicator active" data-slide="0"></div>
+        <div class="indicator" data-slide="1"></div>
+        <div class="indicator" data-slide="2"></div>
+        <div class="indicator" data-slide="3"></div>
+    </div>
+</section>
+
+<!-- 추천 강의 섹션 -->
+<section class="courses-section" id="courses">
+    <div class="section-header animate-on-scroll">
+        <div class="section-header-text">
+            <h2>강의</h2>
+            <p>많은 청년들이 선택한 실전 농업 강의</p>
+        </div>
+    </div>
+
+    <!-- 캐러셀 컨테이너 -->
+    <!-- 캐러셀 래퍼 (버튼 포함) -->
+    <div class="carousel-wrapper animate-on-scroll">
+        <!-- 이전 버튼 -->
+        <button class="carousel-btn prev-btn" onclick="moveCarousel(-1)">&#10094;</button>
+
+        <!-- 보여지는 영역 (여기서 overflow:hidden이 먹혀야 함) -->
+        <div class="carousel-container">
+            <!-- 실제로 움직이는 트랙 -->
+            <div class="carousel-track" id="courseTrack">
+                <!-- 리스트 반복 -->
+                <div class="course-card" th:each="lecture : ${courseList}">
+                    <div class="card-image-wrapper">
+                        <img th:src="${lecture.imgUrl != null ? lecture.imgUrl : '/images/default.png'}"
+                             alt="강의 썸네일" class="card-img"
+                             onerror="this.src='https://via.placeholder.com/320x200?text=No+Image'">
+                        <div class="card-overlay">
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title" th:text="${lecture.title}">강의 제목</h3>
+                        <div class="course-category-text">
+                            <span th:text="${lecture.categoryName}">대분류</span> &gt;
+                            <span th:text="${lecture.subCategoryName}">소분류</span>
+                        </div>
+                        <p class="card-instructor" th:text="${lecture.instructorName} + ' 강사'">강사명</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 다음 버튼 -->
+        <button class="carousel-btn next-btn" onclick="moveCarousel(1)">&#10095;</button>
+    </div>
+
+    <section class="ai-choice-section animate-on-scroll">
+        <div class="section-header section-header-text">
+            <h2>AI 기반 농업 솔루션</h2>
+            <p>UrbanGreen의 인공지능 기술로 더 똑똑하고 효율적인 농사를 경험하세요.</p>
+        </div>
+        <div class="ai-options-grid">
+            <div class="ai-option-card animate-on-scroll">
+                <h3>주말농장 플래너</h3>
+                <p>작물 선택부터 텃밭 설계, 파종 및 수확 시기까지 <br>
+                    개인 환경에 맞춘 최적의 주말농장 계획을 세워드립니다.</p>
+                <a class="ai-link-btn" th:href="@{planner}">바로가기</a>
+            </div>
+            <div class="ai-option-card animate-on-scroll">
+                <h3>AI 기반 식물 진단</h3>
+                <p>사진 한 장으로 작물의 병해충이나 영양 결핍 상태를 진단하고<br>
+                    맞춤형 관리 방법과 해결책을 즉시 제공받으세요.</p>
+                <a class="ai-link-btn" th:href="@{/diagnosisPlant}">바로가기</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 학습 경로 섹션 -->
+    <section class="learning-path">
+        <div class="path-container">
+            <div class="section-header animate-on-scroll">
+                <div class="section-header-text">
+                    <h2>체계적인 학습 로드맵</h2>
+                    <p>단계별로 배우는 농업 완벽 코스</p>
+                </div>
+            </div>
+
+            <div class="path-steps">
+                <div class="path-step animate-on-scroll">
+                    <div class="step-number">1</div>
+                    <h4>기초 이론</h4>
+                    <p>농업의 기본 원리와 토양, 기후 이해</p>
+                </div>
+
+                <div class="path-step animate-on-scroll">
+                    <div class="step-number">2</div>
+                    <h4>작물 선택</h4>
+                    <p>지역과 환경에 맞는 작물 분석</p>
+                </div>
+
+                <div class="path-step animate-on-scroll">
+                    <div class="step-number">3</div>
+                    <h4>재배 실습</h4>
+                    <p>파종부터 관리까지 실전 학습</p>
+                </div>
+
+                <div class="path-step animate-on-scroll">
+                    <div class="step-number">4</div>
+                    <h4>수확 & 판매</h4>
+                    <p>수확 시기 판단과 유통 전략</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features 섹션 -->
+    <section class="features-section">
+        <div class="section-header animate-on-scroll">
+            <div class="section-header-text">
+                <h2>UrbanGreen 학습 특징</h2>
+            </div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">🎯</div>
+                <h3>맞춤형 학습</h3>
+                <p>AI가 분석한 나의 수준과 관심사에 맞는 작물 추천</p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">📹</div>
+                <h3>강의 및 QnA</h3>
+                <p>전문가의 강의 영상 및 QnA</p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">💬</div>
+                <h3>실시간 채팅</h3>
+                <p>선배 농부들과 실시간 소통 및 질의응답</p>
+            </div>
+
+            <div class="feature-card animate-on-scroll">
+                <div class="feature-icon">🎮</div>
+                <h3>시뮬레이션 실습 게임</h3>
+                <p>가상 농장에서 리스크 없이 경험 축적</p>
+            </div>
+        </div>
+    </section>
+</section>
+<!-- 푸터 -->
+<footer th:replace="fragments/footer :: footer"></footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

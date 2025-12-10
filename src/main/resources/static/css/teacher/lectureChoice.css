@@ -1,0 +1,248 @@
+/* =========================================
+   lectureChoice.css - 강의 선택/관리 화면
+   ========================================= */
+/* 0. 기본 흰색 패널 박스 복구 */
+#mypage-content {
+    flex: 1;
+    min-width: 0;
+    background: var(--panel);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px 24px;
+    box-sizing: border-box;
+}
+
+/* 1. 컨테이너 및 헤더 */
+#choiceEditBox {
+    /* max-width: 600px;  <-- 이거 삭제 또는 100%로 변경 */
+    max-width: 100%;
+    margin: 0; /* auto 제거 */
+}
+
+#choiceEditBox > p {
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--ink-1, #333);
+}
+
+.lecture-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.lecture-header-bar h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink-1, #2f3640);
+}
+
+/* 2. 버튼 그룹 */
+.lecture-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* 버튼 공통 스타일 */
+.btn-lecture-add,
+.btn-lecture-delete,
+.btn-lecture-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+/* 등록 버튼 (브랜드 색상) */
+.btn-lecture-add {
+    background: var(--brand, #A07E68);
+    color: #fff;
+}
+.btn-lecture-add:hover {
+    background: var(--brand-strong, #85624E);
+    transform: translateY(-1px);
+}
+
+/* 삭제 버튼 (경고색) */
+.btn-lecture-delete {
+    background: #e03131;
+    color: #fff;
+}
+.btn-lecture-delete:hover {
+    background: #c92a2a;
+    transform: translateY(-1px);
+}
+
+/* 취소 버튼 (회색) */
+.btn-lecture-cancel {
+    background: #e9ecef;
+    color: #495057;
+}
+.btn-lecture-cancel:hover {
+    background: #dee2e6;
+    transform: translateY(-1px);
+}
+
+
+/* 3. 강의 카드 그리드 레이아웃 */
+.lecture-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px; /* 카드 간격 */
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    justify-content: flex-start; /* 왼쪽 정렬 */
+}
+
+.lecture-card {
+    position: relative; /* 체크박스 위치 기준 */
+}
+
+
+/* 4. 개별 강의 카드 디자인 */
+.lecture-link {
+    /* 카드 크기 고정 (반응형 고려 시 width를 %나 flex-basis로 변경 가능) */
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.lecture-link:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    border-color: var(--brand-sub, #e2ddce);
+}
+
+/* 5. [중요] 정사각형 썸네일 영역 고정 */
+.thumb-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 100%; /* 1:1 비율 유지 (높이=너비) */
+    background: #f3f4f6;
+    overflow: hidden;
+}
+
+.thumb-wrapper img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 비율 유지하며 꽉 채움 */
+    transition: transform 0.3s ease;
+}
+
+.lecture-link:hover .thumb-wrapper img {
+    transform: scale(1.05); /* 호버 시 살짝 확대 효과 */
+}
+
+.thumb-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+/* 6. 카드 내용 영역 */
+.lecture-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lecture-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink-1, #2f3640);
+    line-height: 1.4;
+
+    /* 한 줄 말줄임표 처리 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lecture-meta {
+    font-size: 13px;
+    color: var(--ink-sub, #9aa3af);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lecture-meta span.dot {
+    font-size: 10px;
+    color: #d1d5db;
+}
+
+
+/* 7. 선택 모드 체크박스 스타일 */
+.lecture-checkbox {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 20px;
+    height: 20px;
+    display: none; /* 기본 숨김 */
+    z-index: 10;
+    cursor: pointer;
+    accent-color: var(--brand, #A07E68);
+}
+
+/* body에 .lecture-select-mode 클래스가 붙으면 체크박스 표시 */
+body.lecture-select-mode .lecture-checkbox {
+    display: block;
+}
+
+/* 체크된 카드 테두리 강조 */
+.lecture-checkbox:checked + .lecture-link {
+    box-shadow: 0 0 0 3px var(--brand, #A07E68);
+    transform: translateY(-2px);
+}
+
+
+/* 8. 반응형 처리 */
+@media (max-width: 768px) {
+    .lecture-grid {
+        justify-content: center; /* 모바일에서는 가운데 정렬 */
+    }
+
+    .lecture-link {
+        width: 100%;     /* 모바일에서는 꽉 차게 */
+        max-width: 320px;
+    }
+
+    .lecture-header-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .lecture-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
